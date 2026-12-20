@@ -49,6 +49,12 @@ skills:
       items: ["PCB Design", "Altium", "Eagle", "KiCad", "SMD Soldering", "Reflow Soldering"]
     - name: "Embedded Systems"
       items: ["Microcontrollers", "FPGA", "Sensor Fusion", "Battery-Free Systems"]
+    - name: "Energy Harvesting & Modeling"
+      items: ["Energy Harvester Design", "Power Management Circuits", "Electromechanical Physics Modeling", "PyElastica Simulation"]
+    - name: "Signal Processing"
+      items: ["Acoustic Sensing", "Spectral Analysis", "PCA"]
+    - name: "Software & Infrastructure"
+      items: ["Local LLM Serving", "Multi-Agent Systems", "Proxmox", "Network-Attached Storage", "Automated Testing"]
 
 patents:
   - title: "Batteryless Fixed-Wing Unmanned Aerial Vehicles"

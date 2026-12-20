@@ -30,6 +30,7 @@
           "institution": { "type": "string" },
           "degree": { "type": "string" },
           "date": { "type": "string" },
+          "location": { "type": "string" },
           "gpa": { "type": "string" },
           "highlights": {
             "type": "array",
@@ -80,6 +81,28 @@
         }
       },
       "additionalProperties": false
+    },
+    "patents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "status", "year"],
+        "properties": {
+          "title": { "type": "string" },
+          "number": { "type": "string" },
+          "status": { "type": "string" },
+          "year": { "type": "integer" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "entrepreneurship": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "awards": {
+      "type": "array",
+      "items": { "type": "string" }
     }
   },
   "additionalProperties": false
