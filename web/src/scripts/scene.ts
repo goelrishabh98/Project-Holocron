@@ -136,25 +136,59 @@ function initFilter() {
   }
 }
 
-/** The opening crawl. It only plays when asked for, and Escape or the Skip button ends it. */
+/**
+ * The opening crawl. The text scrolls at a pace set by the screen, so each line
+ * stays readable for about the same time on a phone and on a monitor: roughly
+ * ten seconds in all. A click or tap anywhere, or any key, ends it early.
+ */
 function initCrawl(): () => void {
   const crawl = document.querySelector<HTMLElement>("[data-crawl]");
-  if (!crawl) return () => {};
+  const roll = crawl?.querySelector<HTMLElement>("[data-crawl-roll]");
+  if (!crawl || !roll) return () => {};
+  const LEAD = 1.2; // seconds before the text starts moving; matches the stylesheet
   let timer = 0;
+  let fade = 0;
+  let before: HTMLElement | null = null;
+
+  const hide = () => {
+    crawl.hidden = true;
+    crawl.classList.remove("closing");
+    // Hand the keyboard back to whatever had it before the intro took over.
+    if (before && before !== document.body && document.contains(before)) before.focus({ preventScroll: true });
+    before = null;
+  };
   const stop = () => {
     clearTimeout(timer);
-    crawl.hidden = true;
+    if (crawl.hidden || crawl.classList.contains("closing")) return;
+    if (still()) {
+      hide();
+      return;
+    }
+    crawl.classList.add("closing");
+    fade = window.setTimeout(hide, 420);
   };
-  crawl.querySelector("[data-crawl-skip]")?.addEventListener("click", stop);
-  crawl.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") stop();
+
+  crawl.addEventListener("click", stop);
+  document.addEventListener("keydown", (e) => {
+    // A modifier on its own is usually the start of a shortcut, not a wish to skip.
+    if (crawl.hidden || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+    stop();
   });
+
   return () => {
     whoosh();
-    crawl.hidden = false;
-    crawl.querySelector<HTMLButtonElement>("[data-crawl-skip]")?.focus();
+    clearTimeout(fade);
     clearTimeout(timer);
-    timer = window.setTimeout(stop, 18500);
+    crawl.classList.remove("closing");
+    if (crawl.hidden) before = document.activeElement as HTMLElement | null;
+    crawl.hidden = false;
+    // The text travels the height of the screen plus its own height, so a taller
+    // block (a narrow phone wraps it into more lines) gets proportionally longer.
+    const screen = crawl.clientHeight || window.innerHeight || 800;
+    const seconds = Math.max(6, Math.min(13, 6.2 * (0.92 + roll.offsetHeight / screen)));
+    crawl.style.setProperty("--roll", `${seconds.toFixed(2)}s`);
+    crawl.querySelector<HTMLButtonElement>("[data-crawl-skip]")?.focus({ preventScroll: true });
+    timer = window.setTimeout(stop, still() ? 10000 : (LEAD + seconds) * 1000);
   };
 }
 
@@ -183,8 +217,24 @@ function initPower() {
   render();
 }
 
+/** The intro plays by itself once: on the first visit to the home page, unless motion is turned down. */
+function autoIntro(play: () => void) {
+  const KEY = "holocron-intro-seen";
+  if (!document.querySelector("[data-holo]") || still()) return;
+  try {
+    if (localStorage.getItem(KEY)) return;
+    localStorage.setItem(KEY, "1");
+  } catch {
+    // Without storage there is no way to tell a first visit from a later one, so stay quiet.
+    return;
+  }
+  play();
+}
+
 export function initScene() {
-  initControls(initCrawl());
+  const playIntro = initCrawl();
+  initControls(playIntro);
+  autoIntro(playIntro);
   initParallax();
   initBar();
   initFilter();
