@@ -1,0 +1,44 @@
+---
+import { getVault } from "../lib/vault";
+import { dateRange, firstYear } from "../lib/text";
+
+// Education and experience as waypoints along one path, oldest first, then the
+// detail for each role underneath.
+const vault = getVault();
+const waypoints = [
+  ...vault.education.map((e) => ({ when: e.date, h: e.institution, d: [e.degree, e.location].filter(Boolean).join(". "), say: `${e.degree}.` })),
+  ...vault.experience.map((x) => ({ when: x.date, h: x.company, d: [x.role, x.location].filter(Boolean).join(". "), say: `${x.role} at ${x.company}.` })),
+]
+  .map((w, i) => ({ ...w, i }))
+  .sort((a, b) => firstYear(a.when) - firstYear(b.when) || a.i - b.i);
+const roles = vault.experience.filter((x) => (x.bullets ?? []).length > 0);
+const cols = Math.min(4, Math.max(1, waypoints.length));
+---
+<div class="path" style={`--cols: ${cols}`}>
+  {cols === 4 && (
+    <svg class="wave" viewBox="0 0 1000 76" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 C125 14 125 60 250 60 S375 14 500 14 S625 60 750 60 S900 26 1000 30"></path></svg>
+  )}
+  {waypoints.map((w) => (
+    <div class="wp" data-say={w.say}>
+      <span class="when">{dateRange(w.when)}</span>
+      <b class="wh">{w.h}</b>
+      <span class="wd">{w.d}</span>
+    </div>
+  ))}
+</div>
+{roles.length > 0 && (
+  <div class="roles">
+    {roles.map((x) => (
+      <div class="xp">
+        <div class="xh">
+          <h3>{x.role}</h3>
+          <span class="xc">{x.company}</span>
+          <span class="lbl">{dateRange(x.date)}</span>
+        </div>
+        <ul class="cm">
+          {x.bullets.map((b) => <li>{b}</li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+)}

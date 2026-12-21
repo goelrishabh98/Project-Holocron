@@ -1,33 +1,44 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import ProjectCard from "../../components/ProjectCard.astro";
-import { getProjectsByCategory } from "../../lib/projects";
-import { url } from "../../lib/url";
+import CardField from "../../components/CardField.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import { getVisibleProjects } from "../../lib/projects";
+import { groupByTopic, topTags } from "../../lib/topics";
+import { countWord, plural } from "../../lib/text";
 
-const personal = await getProjectsByCategory("personal");
+const projects = await getVisibleProjects();
+const groups = groupByTopic(projects);
+const tags = topTags(projects, 7);
+const topics = groups.length;
+let offset = 0;
+const rows = groups.map((g, row) => {
+  const at = offset;
+  offset += g.projects.length;
+  return { ...g, row, offset: at };
+});
 ---
 
-<BaseLayout title="Projects" description="Personal projects, competition teams, and things built for the fun of it.">
-  <h1 class="text-3xl font-bold">Projects</h1>
-  <p class="mt-2 max-w-2xl text-text-muted">
-    Personal builds, competition teams, and things made for the fun of it. For
-    academic work, see <a href={url("/research")} class="text-accent hover:text-accent-hover">research</a>.
-  </p>
-
-  {personal.length > 0 ? (
-    <div class="mt-8 grid gap-4 sm:grid-cols-2">
-      {personal.map((project) => (
-        <ProjectCard
-          title={project.data.title}
-          slug={project.data.slug}
-          tagline={project.data.tagline}
-          tags={project.data.tags}
-          status={project.data.status}
-          draft={project.data.draft}
-        />
+<BaseLayout
+  title="Projects"
+  description="Research and personal projects in robotics, electronics and machine learning, grouped by topic."
+  greet={`${countWord(projects.length)} ${plural(projects.length, "project")}, in ${countWord(topics)} ${plural(topics, "topic")}. Point at one.`}
+>
+  <section class="sec page" data-filter>
+    <div class="wrap lanepad">
+      <SectionHead top title="Projects" note={`showing ${projects.length} of ${projects.length}`} />
+      <div class="chips" role="group" aria-label="Filter projects by tag">
+        <span class="lbl">Filter</span>
+        <button class="chip on" type="button" aria-pressed="true" data-tag="">all</button>
+        {tags.map((t) => (
+          <button class="chip" type="button" aria-pressed="false" data-tag={t}>{t}</button>
+        ))}
+      </div>
+      {rows.map((g) => (
+        <div class:list={["topic", { first: g.row === 0 }]} id={`topic-${g.id}`}>
+          <div class="th"><h2>{g.label}</h2><span class="rule"></span><span class="lbl">{g.projects.length} {plural(g.projects.length, "build")}</span></div>
+          <CardField projects={g.projects} row={g.row} offset={g.offset} />
+        </div>
       ))}
     </div>
-  ) : (
-    <p class="mt-8 text-text-muted">No personal projects yet.</p>
-  )}
+  </section>
 </BaseLayout>

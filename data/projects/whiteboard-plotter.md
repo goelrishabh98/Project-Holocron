@@ -7,6 +7,7 @@ tags: ["FPGA", "embedded", "hardware"]
 featured: false
 status: "completed"
 category: "personal"
+topic: "electronics"
 ---
 
 ## Overview

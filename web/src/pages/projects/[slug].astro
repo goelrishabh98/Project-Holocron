@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Ext from "../../components/Ext.astro";
 import { render } from "astro:content";
 import { getVisibleProjects } from "../../lib/projects";
+import { TOPICS } from "../../lib/topics";
 import { url } from "../../lib/url";
 
 export async function getStaticPaths() {
@@ -14,33 +16,27 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const d = project.data;
+const topic = TOPICS.find((t) => t.id === d.topic);
+const when = d.date.toLocaleDateString("en-US", { year: "numeric", month: "long" });
 ---
 
-<BaseLayout title={project.data.title} description={project.data.tagline}>
-  <article class="py-4">
-    <a href={url("/projects")} class="text-sm text-text-muted hover:text-accent">&larr; All Projects</a>
-
-    <header class="mt-4">
-      <div class="flex items-center gap-3">
-        <h1 class="text-3xl font-bold">{project.data.title}</h1>
-        <span class="rounded-full bg-bg-card px-2 py-0.5 text-xs text-text-muted">{project.data.status}</span>
+<BaseLayout title={d.title} description={d.tagline}>
+  <article class="sec page">
+    <div class="wrap lanepad">
+      <a class="go back" href={url(topic ? `/projects#topic-${topic.id}` : "/projects")}>All projects</a>
+      <header class="ph">
+        <span class="lbl">{when} · {d.status}{topic && ` · ${topic.label}`}{d.draft && " · draft, dev only"}</span>
+        <h1>{d.title}</h1>
+        <p class="role">{d.tagline}</p>
+        <div class="ptags">
+          {d.tags.map((t) => <i>#{t}</i>)}
+          {d.repo && <a class="ext" href={d.repo}>Repository<Ext /></a>}
+        </div>
+      </header>
+      <div class="writeup">
+        <Content />
       </div>
-      <p class="mt-1 text-lg text-accent">{project.data.tagline}</p>
-      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-text-muted">
-        <time>{project.data.date.toLocaleDateString("en-US", { year: "numeric", month: "long" })}</time>
-        {project.data.repo && (
-          <a href={project.data.repo} class="text-accent hover:text-accent-hover">Repository &rarr;</a>
-        )}
-      </div>
-      <div class="mt-3 flex flex-wrap gap-2">
-        {project.data.tags.map((tag: string) => (
-          <span class="rounded-full bg-bg-card px-2 py-0.5 text-xs text-accent">{tag}</span>
-        ))}
-      </div>
-    </header>
-
-    <div class="prose prose-invert mt-8 max-w-none">
-      <Content />
     </div>
   </article>
 </BaseLayout>

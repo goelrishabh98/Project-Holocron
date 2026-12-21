@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  no?: string;
+  note?: string;
+  /** Use an h1 on pages where this is the page title. */
+  top?: boolean;
+}
+const { title, no, note, top = false } = Astro.props;
+const H = top ? "h1" : "h2";
+---
+<div class="sh">
+  {no && <span class="no">{no}</span>}
+  <H>{title}</H>
+  <span class="rule"></span>
+  {note && <span class="lbl" data-sh-note>{note}</span>}
+</div>

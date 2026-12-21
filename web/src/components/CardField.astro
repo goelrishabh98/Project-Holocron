@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { hash, parallax, place } from "../lib/drift";
+import { lowerFirst } from "../lib/text";
+import { url } from "../lib/url";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+  /** Row number and running index keep the stagger and drift varied across several fields on a page. */
+  row?: number;
+  offset?: number;
+}
+const { projects, row = 0, offset = 0 } = Astro.props;
+const px = (v: number) => `${v.toFixed(1)}px`;
+const cards = projects.map((p, j) => {
+  const i = offset + j;
+  const at = place(projects.length, row, j);
+  return {
+    d: p.data,
+    year: p.data.date.getFullYear(),
+    style: `grid-column: ${at.gc}; margin-top: ${at.mt}px; --k: ${p.data.featured ? 1.08 : 1}`,
+    bob: `--dur: ${(9 + hash(i, 3) * 6).toFixed(1)}s; --dl: -${(hash(i, 4) * 12).toFixed(1)}s; --ax: ${px((hash(i, 5) - 0.5) * 10)}; --ay: ${px(-(5 + hash(i, 6) * 7))}; --ar: ${((hash(i, 7) - 0.5) * 0.8).toFixed(2)}deg`,
+    par: parallax(i),
+  };
+});
+---
+<div class="field">
+  {cards.map((c) => (
+    <article
+      class:list={["fl", { gold: c.d.featured, live: c.d.status === "active" }]}
+      id={`p-${c.d.slug}`}
+      data-tags={c.d.tags.join("|")}
+      style={c.style}
+    >
+      <div class="par" data-par={c.par}>
+        <div class="bob" style={c.bob}>
+          <a class="card" href={url(`/projects/${c.d.slug}`)} data-say={lowerFirst(c.d.tagline)}>
+            <span class="node"></span>
+            <span class="meta">{c.year} · {c.d.status}{c.d.featured && <Fragment> · <em>featured</em></Fragment>}{c.d.draft && <Fragment> · <em>draft, dev only</em></Fragment>}</span>
+            <span class="ttl">{c.d.title}</span>
+            <span class="tl">{c.d.tagline}</span>
+            <span class="tags">{c.d.tags.map((t) => <i>#{t}</i>)}<i class="cue">read more</i></span>
+          </a>
+        </div>
+      </div>
+    </article>
+  ))}
+</div>

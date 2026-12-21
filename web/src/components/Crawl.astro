@@ -1,0 +1,14 @@
+---
+import { getVault } from "../lib/vault";
+const vault = getVault();
+---
+<div class="crawl" role="dialog" aria-label="Intro" data-crawl hidden>
+  <button class="skip" type="button" data-crawl-skip>Skip intro</button>
+  <div class="pre">A robotics lab in Atlanta, not so far away....</div>
+  <div class="roll">
+    <h2>Project Holocron</h2>
+    <p>It is a period of rapid prototyping. Circuit boards arrive by the box, and the soldering irons never cool.</p>
+    <p>From a lab at Georgia Tech, {vault.meta.name.toUpperCase()} builds robots and the electronics inside them: aircraft that fly without batteries, soft actuators that detect their own failures, and wearables that listen for a heartbeat.</p>
+    <p>His work is stored in the cube on the home page. Spin it, open a face, and take a look....</p>
+  </div>
+</div>

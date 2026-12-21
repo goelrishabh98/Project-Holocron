@@ -1,13 +1,14 @@
-@import "tailwindcss";
-@plugin "@tailwindcss/typography";
+/* Tailwind is loaded without its base reset: holocron.css owns the page styles,
+   and the utilities stay available for one-off use. The colour tokens point at
+   the same variables holocron.css switches per theme. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 @theme {
-  --color-bg: #0f172a;
-  --color-bg-card: #1e293b;
-  --color-bg-hover: #334155;
-  --color-text: #f1f5f9;
-  --color-text-muted: #94a3b8;
-  --color-accent: #38bdf8;
-  --color-accent-hover: #7dd3fc;
-  --color-border: #334155;
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-text-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--line);
 }

@@ -1,137 +1,81 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ProjectCard from "../components/ProjectCard.astro";
-import SkillBadge from "../components/SkillBadge.astro";
-import ExperienceItem from "../components/ExperienceItem.astro";
-import EducationItem from "../components/EducationItem.astro";
+import Holocron from "../components/Holocron.astro";
+import CardField from "../components/CardField.astro";
+import Career from "../components/Career.astro";
+import Kit from "../components/Kit.astro";
+import SectionHead from "../components/SectionHead.astro";
+import Ext from "../components/Ext.astro";
 import { getVault } from "../lib/vault";
 import { getVisibleProjects } from "../lib/projects";
+import { TOPICS } from "../lib/topics";
 import { url } from "../lib/url";
 
 const vault = getVault();
-const allProjects = await getVisibleProjects();
-const featured = allProjects.filter((p) => p.data.featured);
+const projects = await getVisibleProjects();
+const publications = await getCollection("publications");
+const featured = projects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [first, ...rest] = vault.meta.name.split(" ");
 ---
 
-<BaseLayout>
-  <section class="py-12 sm:py-20">
-    <h1 class="text-4xl font-bold sm:text-5xl">{vault.meta.name}</h1>
-    <p class="mt-2 text-xl text-accent">{vault.meta.title}</p>
-    <p class="mt-4 max-w-2xl text-text-muted">{vault.meta.summary}</p>
-    <div class="mt-6 flex gap-4">
-      <a href={url("/resume")} class="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-bg hover:bg-accent-hover">
-        View Resume
-      </a>
-      <a href={url("/research")} class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text hover:bg-bg-hover">
-        Research
-      </a>
-      <a href={url("/projects")} class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text hover:bg-bg-hover">
-        Projects
-      </a>
+<BaseLayout home>
+  <section class="hero" id="top">
+    <div class="wrap lanepad">
+      <div class="deck">
+        <div class="copy">
+          <div class="eyebrow">
+            {TOPICS.map((t, i) => (
+              <Fragment>{i > 0 && <i></i>}<span>{t.short}</span></Fragment>
+            ))}
+          </div>
+          <h1 class="h1"><span>{first}</span><span class="ln2">{rest.join(" ")}<i class="blade"></i></span></h1>
+          <p class="role">{vault.meta.title}, Georgia Tech</p>
+          <!-- A first-person rewording of meta.summary in the vault; update both together. -->
+          <p class="lede">I work across embedded systems, battery-free computing, soft actuators and hardware prototyping. My research spans energy-harvesting UAVs, wearable health sensing and machine learning for failure detection.</p>
+          <div class="cta">
+            <a class="btn" href={url("/resume")}>View resume</a>
+            <a class="go" href={url("/projects")}>Projects</a>
+            <a class="go" href={url("/publications")}>Publications</a>
+          </div>
+          <div class="stats">
+            <div class="stat fl-a"><b>{publications.length}</b><span class="lbl">papers</span></div>
+            <div class="stat fl-b"><b>{vault.patents.length}</b><span class="lbl">patents</span></div>
+            <div class="stat fl-c"><b>{projects.length}</b><span class="lbl">builds</span></div>
+          </div>
+          <div class="links">
+            <a class="ext" href={`https://${vault.meta.github}`}>GitHub<Ext /></a>
+            <a class="ext" href={`https://${vault.meta.linkedin}`}>LinkedIn<Ext /></a>
+          </div>
+        </div>
+        <Holocron />
+      </div>
     </div>
   </section>
 
   {featured.length > 0 && (
-    <section class="py-8">
-      <h2 class="mb-6 text-2xl font-bold">Featured Projects</h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        {featured.map((project) => (
-          <ProjectCard
-            title={project.data.title}
-            slug={project.data.slug}
-            tagline={project.data.tagline}
-            tags={project.data.tags}
-            status={project.data.status}
-            category={project.data.category}
-          />
-        ))}
+    <section class="sec" id="featured">
+      <div class="wrap lanepad">
+        <SectionHead no="01" title="Featured projects" note={`${featured.length} of ${projects.length} builds`} />
+        <CardField projects={featured} />
+        <p class="after"><a class="go" href={url("/projects")}>All projects</a></p>
       </div>
     </section>
   )}
 
-  {vault.experience.length > 0 && (
-    <section class="py-8">
-      <h2 class="mb-6 text-2xl font-bold">Experience</h2>
-      <div class="space-y-4">
-        {vault.experience.map((job) => (
-          <ExperienceItem
-            company={job.company}
-            role={job.role}
-            date={job.date}
-            location={job.location}
-            bullets={job.bullets ?? []}
-          />
-        ))}
-      </div>
-    </section>
-  )}
-
-  {vault.education.length > 0 && (
-    <section class="py-8">
-      <h2 class="mb-6 text-2xl font-bold">Education</h2>
-      <div class="space-y-4">
-        {vault.education.map((edu) => (
-          <EducationItem
-            institution={edu.institution}
-            degree={edu.degree}
-            date={edu.date}
-            location={edu.location}
-            gpa={edu.gpa}
-            highlights={edu.highlights ?? []}
-          />
-        ))}
-      </div>
-    </section>
-  )}
-
-  <section class="py-8">
-    <h2 class="mb-6 text-2xl font-bold">Skills</h2>
-    <div class="grid gap-6 sm:grid-cols-2">
-      {vault.skills.categories.map((cat) => (
-        <SkillBadge name={cat.name} items={cat.items} />
-      ))}
+  <section class="sec" id="experience">
+    <div class="wrap lanepad">
+      <SectionHead no="02" title="Experience and education" />
+      <Career />
     </div>
   </section>
 
-  {vault.patents.length > 0 && (
-    <section class="py-8">
-      <h2 class="mb-6 text-2xl font-bold">Patents</h2>
-      <div class="space-y-4">
-        {vault.patents.map((pat) => (
-          <div class="rounded-lg border border-border bg-bg-card p-4">
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="font-semibold text-text">{pat.title}</h3>
-              <span class="shrink-0 text-sm text-text-muted">{pat.year}</span>
-            </div>
-            <div class="mt-1 flex gap-3 text-sm text-text-muted">
-              <span class="capitalize">{pat.status}</span>
-              {pat.number && <span>{pat.number}</span>}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {vault.entrepreneurship.length > 0 && (
-    <section class="py-8">
-      <h2 class="mb-6 text-2xl font-bold">Entrepreneurship</h2>
-      <ul class="space-y-2">
-        {vault.entrepreneurship.map((item) => (
-          <li class="text-text-muted">{item}</li>
-        ))}
-      </ul>
-    </section>
-  )}
-
-  {vault.awards.length > 0 && (
-    <section class="py-8">
-      <h2 class="mb-6 text-2xl font-bold">Awards</h2>
-      <ul class="space-y-2">
-        {vault.awards.map((award) => (
-          <li class="text-text-muted">{award}</li>
-        ))}
-      </ul>
-    </section>
-  )}
+  <section class="sec" id="more">
+    <div class="wrap lanepad">
+      <SectionHead no="03" title="Skills and patents" />
+      <Kit />
+    </div>
+  </section>
 </BaseLayout>

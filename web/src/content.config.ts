@@ -13,6 +13,8 @@ const projects = defineCollection({
     featured: z.boolean().default(false),
     status: z.enum(["active", "completed", "archived"]).default("active"),
     category: z.enum(["research", "personal"]).default("personal"),
+    // Which group the project sits under on the Projects page (see lib/topics.ts).
+    topic: z.enum(["robotics", "electronics", "software"]).optional(),
     draft: z.boolean().default(false),
     repo: z.string().url().optional(),
   }),

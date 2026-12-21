@@ -1,0 +1,45 @@
+---
+import { getVault } from "../lib/vault";
+
+// Skills on the left; patents, entrepreneurship and awards on the right.
+const vault = getVault();
+---
+<div class="kit" id="skills">
+  <div>
+    <h3>Skills</h3>
+    <dl class="skl">
+      {vault.skills.categories.map((k) => (
+        <div class="sk">
+          <dt>{k.name.replace(/&/g, "and")}</dt>
+          <dd>{k.items.map((t, j) => (
+            <span class="si">{t}{j < k.items.length - 1 && <i aria-hidden="true">/</i>}</span>
+          ))}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <div>
+    {vault.patents.length > 0 && (
+      <Fragment>
+        <h3 id="patents">Patents</h3>
+        <ul class="cm">
+          {vault.patents.map((p) => (
+            <li>{p.title}<span class="cd">{[p.number, p.status, String(p.year)].filter(Boolean).join(" · ")}</span></li>
+          ))}
+        </ul>
+      </Fragment>
+    )}
+    {vault.entrepreneurship.length > 0 && (
+      <Fragment>
+        <h3>Entrepreneurship</h3>
+        <ul class="cm">{vault.entrepreneurship.map((a) => <li>{a}</li>)}</ul>
+      </Fragment>
+    )}
+    {vault.awards.length > 0 && (
+      <Fragment>
+        <h3>Awards</h3>
+        <ul class="cm">{vault.awards.map((a) => <li>{a}</li>)}</ul>
+      </Fragment>
+    )}
+  </div>
+</div>

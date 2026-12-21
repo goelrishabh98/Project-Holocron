@@ -1,0 +1,103 @@
+---
+import { getHologram } from "../lib/hologram";
+
+// The hologram projector on the home page: an index of six entries, a cube with
+// one face per entry, and the readout that the cube projects when a face is picked.
+const entries = await getHologram();
+
+// One line drawing per entry (atom, quadcopter, page, chevrons, chip, bulb). Each is
+// drawn as a stack of copies a few pixels apart so it reads as a solid when it turns.
+const glyphs = [
+  `<circle cx="24" cy="24" r="4.5"></circle><ellipse cx="24" cy="24" rx="20" ry="7.5" transform="rotate(-32 24 24)"></ellipse><ellipse cx="24" cy="24" rx="20" ry="7.5" transform="rotate(32 24 24)"></ellipse>`,
+  `<rect x="19" y="19" width="10" height="10" rx="2"></rect><path d="M19.5 19.5 14 14M28.5 19.5 34 14M19.5 28.5 14 34M28.5 28.5 34 34"></path><circle cx="10" cy="10" r="5.5"></circle><circle cx="38" cy="10" r="5.5"></circle><circle cx="10" cy="38" r="5.5"></circle><circle cx="38" cy="38" r="5.5"></circle>`,
+  `<path d="M11 5h18l8 8v30H11z"></path><path d="M29 5v8h8"></path><path d="M17 23h14M17 30h14M17 37h8"></path>`,
+  `<path d="M9 17 24 7l15 10M9 29l15-10 15 10M9 41l15-10 15 10"></path>`,
+  `<rect x="13" y="13" width="22" height="22" rx="3"></rect><rect x="20" y="20" width="8" height="8"></rect><path d="M19 13V5M29 13V5M19 43v-8M29 43v-8M13 19H5M13 29H5M43 19h-8M43 29h-8"></path>`,
+  `<path d="M24 5a13 13 0 0 0-7.6 23.5c1.7 1.3 2.6 2.9 2.6 4.5h10c0-1.6.9-3.2 2.6-4.5A13 13 0 0 0 24 5z"></path><path d="M19.5 38h9M21 43h6"></path>`,
+];
+const layers = [-9, -6, -3, 0, 3, 6, 9].map((z) => ({ z, o: Math.abs(z) === 9 ? 1 : 0.34 }));
+
+// Dust in the light cone: fixed pseudo-random values so every build renders the same.
+const h = (i: number, k: number) => {
+  const v = Math.sin((i + 1) * 127.1 + k * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+const motes = Array.from({ length: 10 }, (_, i) => ({
+  ml: `${((h(i, 11) - 0.5) * 52).toFixed(1)}px`,
+  d: `${(3.6 + h(i, 12) * 3.2).toFixed(1)}s`,
+  dl: `-${(h(i, 13) * 6).toFixed(1)}s`,
+  mx: `${((h(i, 11) - 0.5) * 300 + (h(i, 14) - 0.5) * 60).toFixed(1)}px`,
+}));
+const faces = entries.map((e) => ({ rx: e.rx, ry: e.ry, quip: e.quip }));
+---
+
+<div class="proj" data-holo data-faces={JSON.stringify(faces)}>
+  <div class="ptop"><span class="lbl">Index</span><span class="lbl r" data-holo-count>Closed</span></div>
+  <div class="idx" role="group" aria-label="Hologram sections">
+    {entries.map((e, i) => (
+      <button class="tab" type="button" aria-pressed="false" data-holo-tab={i}>{e.label}</button>
+    ))}
+  </div>
+  <div class="pj">
+    <div class="cone" aria-hidden="true">
+      <i class="c-fill"></i><i class="c-rays"></i><i class="c-rays b"></i><i class="c-sweep"></i>
+      {motes.map((m) => (
+        <i class="mote" style={`margin-left: ${m.ml}; --d: ${m.d}; --dl: ${m.dl}; --mx: ${m.mx}`}></i>
+      ))}
+    </div>
+    <div class="stage" data-holo-stage>
+      <div class="bloom"></div>
+      <div class="hp swB" data-holo-readout>
+        <i class="hscan"></i>
+        {entries.map((e, i) => (
+          <div class="hpanel" data-holo-panel={i} hidden={i !== 0}>
+            <div class="hpt ghost" aria-hidden="true">{e.label}</div>
+            <h2 class="hpt">{e.label}</h2>
+            <div class="hpg">
+              {e.items.map((it) => (
+                <a class="hpi" href={it.href}><b class="hh">{it.h}</b><span class="hd">{it.d}</span></a>
+              ))}
+            </div>
+            <div class="hpr">
+              <a class="go" href={e.href}>{e.link}</a>
+              <button class="go quiet" type="button" data-holo-close>Close</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="zone">
+      <div class="glyph" aria-hidden="true">
+        <span class="gflip gB" data-holo-glyph><span class="gspin">
+          {glyphs.map((g, gi) => layers.map((L) => (
+            <svg class:list={["gl", { off: gi !== 0 }]} data-g={gi} viewBox="0 0 48 48" style={`transform: translateZ(${L.z}px); opacity: ${L.o}`} set:html={g}></svg>
+          )))}
+        </span></span>
+      </div>
+      <div class="lift" data-holo-lift>
+        <div class="pad"></div>
+        <div class="holo" aria-hidden="true">
+          <div class="orbit back"><div class="ring"></div></div>
+          <div class="orbit o2 back"><div class="ring"></div></div>
+          <div class="tilt" data-holo-tilt>
+            <div class="rock">
+              <div class="cube" data-holo-cube style="transform: rotateX(-16deg) rotateY(-28deg)">
+                <div class="core"></div>
+                <div class="core c2"></div>
+                <div class="core c3"></div>
+                {entries.map((e, i) => (
+                  <button class={`f f${i + 1}`} type="button" tabindex="-1" data-holo-face={i}><span>{e.label}</span></button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div class="orbit front"><div class="ring"></div></div>
+          <div class="orbit o2 front"><div class="ring"></div></div>
+        </div>
+        <div class="streak"></div>
+        <div class="flare" data-holo-flare></div>
+      </div>
+    </div>
+  </div>
+  <p class="hint" data-holo-hint>Drag to spin. Click a face to open that section.</p>
+</div>

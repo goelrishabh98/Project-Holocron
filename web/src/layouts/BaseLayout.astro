@@ -1,17 +1,25 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import Cosmos from "../components/Cosmos.astro";
+import Crawl from "../components/Crawl.astro";
+import Droid from "../components/Droid.astro";
 import { getVault } from "../lib/vault";
 import { url } from "../lib/url";
 import "../styles/tailwind.css";
+import "../styles/holocron.css";
 
 interface Props {
   title?: string;
   description?: string;
+  /** The home page: the name in the header waits until the page scrolls. */
+  home?: boolean;
+  /** A line the droid says when the page opens. */
+  greet?: string;
 }
 
 const vault = getVault();
-const { title, description } = Astro.props;
+const { title, description, home = false, greet } = Astro.props;
 const pageTitle = title ? `${title} | ${vault.meta.name}` : vault.meta.name;
 const pageDescription = description ?? vault.meta.summary;
 ---
@@ -22,13 +30,41 @@ const pageDescription = description ?? vault.meta.summary;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={pageDescription} />
+    <meta name="color-scheme" content="dark light" />
     <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Michroma&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
   </head>
-  <body class="min-h-screen bg-bg text-text">
-    <Header />
-    <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <slot />
-    </main>
-    <Footer />
+  <body>
+    <div class="root dark" id="root">
+      <script is:inline>
+        // Apply saved display choices before the first paint, so a reload never flashes the wrong theme.
+        (function () {
+          try {
+            var p = JSON.parse(localStorage.getItem("holocron-prefs") || "{}");
+            var r = document.getElementById("root");
+            if (p.light) { r.classList.remove("dark"); r.classList.add("light"); }
+            if (p.sith) r.classList.add("sith");
+            if (p.lp) r.classList.add("lp");
+          } catch (e) {}
+        })();
+      </script>
+      <Crawl />
+      <Cosmos />
+      <Header home={home} />
+      <Droid />
+      <main data-greet={greet}>
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <script>
+      import "../scripts/main.ts";
+    </script>
   </body>
 </html>

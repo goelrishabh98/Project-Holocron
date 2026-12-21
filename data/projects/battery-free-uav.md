@@ -7,6 +7,7 @@ tags: ["robotics", "autonomous", "battery free", "energy harvesting"]
 featured: true
 status: "completed"
 category: "research"
+topic: "robotics"
 ---
 
 ## Overview

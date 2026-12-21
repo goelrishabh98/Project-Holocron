@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Ext from "./Ext.astro";
+
+interface Props {
+  publications: CollectionEntry<"publications">[];
+  /** The site owner's surname, to mark first-author papers. */
+  surname: string;
+}
+const { publications, surname } = Astro.props;
+const sorted = [...publications].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const years: { year: number; items: typeof sorted }[] = [];
+for (const p of sorted) {
+  const year = p.data.date.getFullYear();
+  let g = years[years.length - 1];
+  if (!g || g.year !== year) {
+    g = { year, items: [] };
+    years.push(g);
+  }
+  g.items.push(p);
+}
+---
+<div class="trail">
+  {years.map((y) => (
+    <div class="yg">
+      <div class="yr">{y.year}</div>
+      <div class="yl">
+        {y.items.map((p) => (
+          <div class="pub" data-say={`filed in ${p.data.venue.split(/[:(,]/)[0].trim()}, ${y.year}.`}>
+            <h3>{p.data.title}</h3>
+            <span class="pv">
+              <b>{p.data.venue}</b>
+              {p.data.authors[0]?.includes(surname) && <em>first author</em>}
+              {p.data.doi && <a class="doi ext" href={`https://doi.org/${p.data.doi}`}>doi:{p.data.doi}<Ext /></a>}
+              {p.data.pdf && <a class="doi ext" href={p.data.pdf}>PDF<Ext /></a>}
+            </span>
+            <span class="pa">{p.data.authors.join(", ")}</span>
+            {p.data.abstract && <p class="pab">{p.data.abstract}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

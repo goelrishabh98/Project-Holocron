@@ -1,0 +1,95 @@
+---
+// The droid companion. All three models are in the page; the script shows one,
+// turns its head toward the pointer, and flies it to whatever is hovered.
+// Any element with a data-say attribute gets a comment from the droid.
+---
+<div class="lane" data-lane data-persona="astro">
+<div class="fly" data-fly>
+<div class="lagw" data-lag>
+<div class="say idle sayB" role="status" data-say-box><span class="sl" data-say-text>Bweep-boop! Translation: point at anything and I will fly over.</span></div>
+<div class="scanner" data-scanner></div>
+<button class="droid" type="button" aria-label="Poke the droid" data-droid>
+<span class="hop" data-hop><span class="lean" data-lean>
+<span class="rig p-astro">
+<span class="thr"></span>
+<span class="part body">
+<span class="sil"></span>
+<span class="orb b">
+<span class="bb d-leg" style="--a:-90deg"></span>
+<span class="bb d-leg"></span>
+<span class="ft d-panel"><i></i><b></b></span>
+<span class="ft d-hatch"></span>
+<span class="ft d-port"></span>
+<span class="ft d-hatch" style="--a:126deg"></span>
+<span class="ft d-port" style="--a:180deg;--y:4px"></span>
+<span class="ft d-hatch" style="--a:-128deg"></span>
+</span>
+</span>
+<span class="part neck"><span class="sil"></span></span>
+<span class="part head">
+<span class="sil"></span>
+<span class="orb">
+<span class="ft d-eye"><i></i></span>
+<span class="ft d-led"></span>
+<span class="ft d-slot"></span>
+<span class="ft d-slot" style="--a:160deg;--e:20deg"></span>
+<span class="ft d-led" style="--a:-125deg;--e:30deg"></span>
+<span class="bb d-ant"><i></i></span>
+</span>
+</span>
+</span>
+<span class="rig p-protocol">
+<span class="thr"></span>
+<span class="part body">
+<span class="sil"></span>
+<span class="orb b">
+<span class="ft d-chest"></span>
+<span class="ft d-riv"></span>
+<span class="ft d-riv" style="--a:-34deg"></span>
+</span>
+</span>
+<span class="part neck"><span class="sil"></span></span>
+<span class="part head">
+<span class="sil"></span>
+<span class="orb">
+<span class="ft d-ear" style="--a:-76deg"></span>
+<span class="ft d-ear"></span>
+<span class="ft d-eye" style="--a:-23deg"><i></i></span>
+<span class="ft d-eye" style="--a:23deg"><i></i></span>
+<span class="ft d-mouth"></span>
+</span>
+</span>
+</span>
+<span class="rig p-probe">
+<span class="thr"></span>
+<span class="part body">
+<span class="orb b">
+<span class="bb d-arm"><svg viewBox="0 0 18 46" aria-hidden="true"><path d="M9 0Q14 12 9 23T11 44"></path></svg></span>
+<span class="bb d-arm" style="--a:125deg"><svg viewBox="0 0 18 46" aria-hidden="true"><path d="M9 0Q5 13 9 24T6 40"></path></svg></span>
+<span class="bb d-arm" style="--a:-145deg"><svg viewBox="0 0 18 46" aria-hidden="true"><path d="M9 0Q13 10 9 21T10 38"></path></svg></span>
+<span class="bb d-arm" style="--a:-55deg"><svg viewBox="0 0 18 46" aria-hidden="true"><path d="M9 0Q4 12 9 25T7 45"></path></svg></span>
+</span>
+<span class="sil"></span>
+</span>
+<span class="part head">
+<span class="sil"></span>
+<span class="orb">
+<span class="ft d-eye"><i></i></span>
+<span class="ft d-lens"></span>
+<span class="ft d-lens s"></span>
+<span class="ft d-sens"></span>
+<span class="ft d-sens" style="--a:-140deg"></span>
+<span class="bb d-ant"><i></i></span>
+<span class="bb d-ant l"><i></i></span>
+</span>
+</span>
+</span>
+</span></span>
+</button>
+<button class="swap" type="button" aria-label="Swap the droid model" data-swap>
+<span data-persona-label>Astromech</span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"></path></svg>
+</button>
+</div>
+</div>
+</div>

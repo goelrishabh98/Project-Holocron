@@ -1,18 +1,32 @@
 ---
+import Ext from "./Ext.astro";
 import { getVault } from "../lib/vault";
 const vault = getVault();
 ---
 
-<footer class="border-t border-border mt-16">
-  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-    <div class="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-      <p class="text-sm text-text-muted">
-        &copy; {new Date().getFullYear()} {vault.meta.name}
-      </p>
-      <div class="flex gap-4 text-sm text-text-muted">
-        <a href={`https://${vault.meta.github}`} class="hover:text-text">GitHub</a>
-        <a href={`https://${vault.meta.linkedin}`} class="hover:text-text">LinkedIn</a>
-        <a href={`mailto:${vault.meta.email}`} class="hover:text-text">Email</a>
+<footer class="foot" id="power">
+  <div class="wrap lanepad">
+    <div class="health">
+      <div>
+        <span class="lbl">Page power (simulated)</span>
+        <div class="saber" role="img" aria-label="Page power" data-power-bar><div class="hilt"></div><div class="track"><i class="bladep" data-power-fill style="width: 68%"></i></div></div>
+        <div class="draw" data-power-text>Drawing 82 µW of a 120 µW harvest budget</div>
+        <div class="loads" data-power-loads>
+          <span>page 12 µW</span><span>motion 30 µW</span><span>hologram 22 µW</span><span>droid 18 µW</span><span>sound 0 µW</span>
+        </div>
+      </div>
+      <p class="fine">The bar grows with what the page is running. Low-power mode stops the motion, raises text contrast and shrinks the bar.</p>
+    </div>
+    <div class="footctl">
+      <button class="go quiet" type="button" data-act="sound" aria-pressed="false" data-sound-label>Sound: off</button>
+      <button class="go quiet" type="button" data-act="intro">Play the intro</button>
+    </div>
+    <div class="end">
+      <p>&copy; {new Date().getFullYear()} {vault.meta.name}. One vault file builds this site and the resume.</p>
+      <div class="links">
+        <a class="ext" href={`https://${vault.meta.github}`}>GitHub<Ext /></a>
+        <a class="ext" href={`https://${vault.meta.linkedin}`}>LinkedIn<Ext /></a>
+        <a class="ext" href={`mailto:${vault.meta.email}`}>Email<Ext /></a>
       </div>
     </div>
   </div>

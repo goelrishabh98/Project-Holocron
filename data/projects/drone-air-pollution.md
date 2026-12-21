@@ -7,6 +7,7 @@ tags: ["drones", "simulation", "path planning"]
 featured: false
 status: "completed"
 category: "personal"
+topic: "robotics"
 ---
 
 ## Overview

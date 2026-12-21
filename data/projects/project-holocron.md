@@ -7,6 +7,7 @@ tags: ["Computer Science", "Web Dev", "Server", "hosting", "Python"]
 featured: false
 status: "active"
 category: "personal"
+topic: "software"
 ---
 
 ## Overview

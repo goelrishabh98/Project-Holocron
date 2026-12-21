@@ -1,27 +1,24 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Career from "../components/Career.astro";
+import Kit from "../components/Kit.astro";
+import SectionHead from "../components/SectionHead.astro";
 import { url } from "../lib/url";
 ---
 
-<BaseLayout title="Resume">
-  <h1 class="text-3xl font-bold">Resume</h1>
-  <p class="mt-2 text-text-muted">View or download my resume.</p>
-
-  <div class="mt-6">
-    <a
-      href={url("/resume.pdf")}
-      download
-      class="inline-block rounded-lg bg-accent px-4 py-2 text-sm font-medium text-bg hover:bg-accent-hover"
-    >
-      Download PDF
-    </a>
-  </div>
-
-  <div class="mt-8 overflow-hidden rounded-lg border border-border">
-    <iframe
-      src={url("/resume.pdf")}
-      class="h-[80vh] w-full"
-      title="Resume PDF"
-    ></iframe>
-  </div>
+<BaseLayout title="Resume" greet="here is the resume. The PDF is one click away.">
+  <section class="sec page">
+    <div class="wrap lanepad">
+      <SectionHead top title="Resume" />
+      <p class="intro">
+        The short version is below. The PDF is the full one-page resume, built from the same data as this site.
+      </p>
+      <p class="after"><a class="btn" href={url("/resume.pdf")} download>Download PDF</a></p>
+      <Career />
+      <Kit />
+      <div class="pdf">
+        <iframe src={url("/resume.pdf")} title="Resume PDF" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

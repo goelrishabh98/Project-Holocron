@@ -7,6 +7,7 @@ tags: ["solar", "electronics", "PCB", "battery management"]
 featured: True
 status: "completed"
 category: "personal"
+topic: "electronics"
 ---
 
 ## Overview

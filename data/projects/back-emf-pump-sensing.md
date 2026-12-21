@@ -7,6 +7,7 @@ tags: ["embedded", "analog design", "PCB", "instrumentation", "soft robotics"]
 featured: false
 status: "active"
 category: "research"
+topic: "electronics"
 draft: true
 ---
 
